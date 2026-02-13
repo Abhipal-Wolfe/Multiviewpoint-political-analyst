@@ -1,0 +1,547 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ viewpoint }} Viewpoint - Political Prism</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        // Apply dark mode IMMEDIATELY before page renders to prevent flash
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+        
+        // Configure Tailwind to use 'dark' class strategy
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .article-bar-bg {
+            transition: width 0.5s ease-out;
+        }
+        
+        .article-card {
+            transition: all 0.3s ease;
+        }
+        
+        .article-card:hover {
+            transform: scale(1.01);
+        }
+        
+        .article-card.selected {
+            transform: scale(1.02);
+        }
+        
+        .gradient-left {
+            background: linear-gradient(to right, rgb(59, 130, 246), rgb(6, 182, 212));
+        }
+        
+        .gradient-center {
+            background: linear-gradient(to right, rgb(139, 92, 246), rgb(236, 72, 153));
+        }
+        
+        .gradient-right {
+            background: linear-gradient(to right, rgb(239, 68, 68), rgb(249, 115, 22));
+        }
+        
+        /* Dark mode toggle button */
+        .theme-toggle {
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 transition-colors duration-300">
+    <div class="p-8">
+        <!-- Header with Back Button and Theme Toggle -->
+        <div class="max-w-7xl mx-auto mb-6 flex justify-between items-center">
+            <button onclick="goBack()" 
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 dark:bg-slate-700 text-white rounded-lg hover:bg-slate-800 dark:hover:bg-slate-600 transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                Back to Overview
+            </button>
+            
+            <!-- Dark Mode Toggle -->
+            <button id="themeToggle" 
+                    class="theme-toggle inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg shadow-md hover:shadow-lg transition-all border border-slate-200 dark:border-slate-600">
+                <span id="themeIcon">🌙</span>
+                <span id="themeText">Dark Mode</span>
+            </button>
+        </div>
+        
+        <!-- Header -->
+        <div class="max-w-7xl mx-auto mb-12">
+            <!-- Viewpoint Badge -->
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border mb-4
+                {% if viewpoint == 'Left' %}
+                    bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700
+                {% elif viewpoint == 'Center' %}
+                    bg-purple-50 dark:bg-purple-900/30 border-purple-200 dark:border-purple-700
+                {% else %}
+                    bg-red-50 dark:bg-red-900/30 border-red-200 dark:border-red-700
+                {% endif %}">
+                <div class="w-2 h-2 rounded-full animate-pulse
+                    {% if viewpoint == 'Left' %}
+                        gradient-left
+                    {% elif viewpoint == 'Center' %}
+                        gradient-center
+                    {% else %}
+                        gradient-right
+                    {% endif %}"></div>
+                <span class="text-sm font-semibold
+                    {% if viewpoint == 'Left' %}
+                        text-blue-700 dark:text-blue-300
+                    {% elif viewpoint == 'Center' %}
+                        text-purple-700 dark:text-purple-300
+                    {% else %}
+                        text-red-700 dark:text-red-300
+                    {% endif %}">{{ viewpoint }} Viewpoint</span>
+            </div>
+            
+            <h1 class="text-5xl font-bold text-slate-900 dark:text-white mb-4 leading-tight">
+                Aggregate Perspective Analysis
+            </h1>
+            
+            <p class="text-slate-600 dark:text-slate-300 mb-6">
+                Query: <span class="font-semibold text-slate-900 dark:text-white">{{ query }}</span>
+            </p>
+            
+            <!-- Stats Bar -->
+            <div class="flex gap-6 mb-8 flex-wrap">
+                <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <span class="text-sm font-medium">{{ article_count }} Articles Analyzed</span>
+                </div>
+                <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span class="text-sm font-medium" id="avg-relevance"></span>
+                </div>
+                {% if cached %}
+                <div class="flex items-center gap-2 text-green-600 dark:text-green-400">
+                    <i data-lucide="database" class="w-5 h-5"></i>
+                    <span class="text-sm font-medium">Cached Results</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column - Summary & Articles -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Aggregate Summary -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 hover:shadow-xl transition-shadow">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 rounded-lg
+                            {% if viewpoint == 'Left' %}
+                                gradient-left
+                            {% elif viewpoint == 'Center' %}
+                                gradient-center
+                            {% else %}
+                                gradient-right
+                            {% endif %}">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Aggregate Summary</h2>
+                    </div>
+                    <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-lg" id="summary-text">
+                        Loading summary...
+                    </p>
+                </div>
+                
+                <!-- Reasoning -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-950 dark:to-slate-900 rounded-2xl shadow-lg p-8 text-white">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i data-lucide="brain" class="w-6 h-6"></i>
+                        <h2 class="text-2xl font-bold">Why This Summary?</h2>
+                    </div>
+                    <p class="text-slate-300 dark:text-slate-400 leading-relaxed" id="reasoning-text">
+                        Loading reasoning...
+                    </p>
+                </div>
+                
+                <!-- Article Rankings -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8">
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Source Articles by Relevance</h2>
+                    <div class="space-y-4" id="articles-container">
+                        <!-- Articles will be inserted here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Score Legend & Insights -->
+            <div class="space-y-6">
+                <!-- Score Breakdown -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sticky top-8">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Score Breakdown</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-3 h-3 rounded-full mt-1 flex-shrink-0 
+                                {% if viewpoint == 'Left' %}
+                                    bg-blue-500
+                                {% elif viewpoint == 'Center' %}
+                                    bg-purple-500
+                                {% else %}
+                                    bg-red-500
+                                {% endif %}"></div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-semibold text-slate-900 dark:text-white text-sm">Relevance</span>
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">60%</span>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-400">Semantic similarity to query + keyword matches</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3">
+                            <div class="w-3 h-3 rounded-full mt-1 flex-shrink-0 bg-green-500"></div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-semibold text-slate-900 dark:text-white text-sm">Confidence</span>
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">30%</span>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-400">Article length + source reputation</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3">
+                            <div class="w-3 h-3 rounded-full mt-1 flex-shrink-0 bg-amber-500"></div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-semibold text-slate-900 dark:text-white text-sm">Bias Magnitude</span>
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">-10%</span>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-400">Absolute distance from center (penalized)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-3 border-t border-slate-200 dark:border-slate-700">
+                            <div class="flex items-start gap-3">
+                                <div class="w-3 h-3 rounded-full mt-1 flex-shrink-0 bg-purple-500"></div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-semibold text-slate-900 dark:text-white text-sm">Final Score</span>
+                                        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Composite</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400">Composite score × length penalty</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="bg-gradient-to-br from-slate-800 to-slate-900 dark:from-slate-950 dark:to-slate-900 rounded-2xl shadow-lg p-6 text-white">
+                    <h3 class="text-lg font-bold mb-4">Quick Insights</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-300 dark:text-slate-400">Highest Relevance</span>
+                            <span class="font-semibold text-white" id="max-relevance">-</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-300 dark:text-slate-400">Avg Bias Magnitude</span>
+                            <span class="font-semibold text-white" id="avg-bias">-</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-300 dark:text-slate-400">Most Common Domain</span>
+                            <span class="font-semibold text-white" id="top-domain">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ===== THEME TOGGLE WITH PERSISTENCE =====
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const html = document.documentElement;
+        
+        // Update button text based on current theme
+        function updateThemeButton() {
+            const isDark = html.classList.contains('dark');
+            themeIcon.textContent = isDark ? '☀️' : '🌙';
+            themeText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        }
+        
+        // Initialize button state
+        updateThemeButton();
+        
+        // Toggle theme
+        themeToggle.addEventListener('click', () => {
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeButton();
+        });
+        
+        // ===== ORIGINAL FUNCTIONALITY =====
+        const viewpoint = "{{ viewpoint }}";
+        const query = "{{ query }}";
+        
+        function goBack() {
+            window.history.back();
+        }
+        
+        let articles = [];
+        try {
+            const articlesJson = '{{ articles|escapejs }}';
+            if (articlesJson && articlesJson !== 'None' && articlesJson !== '') {
+                articles = JSON.parse(articlesJson);
+            }
+        } catch (e) {
+            console.error('Failed to parse articles:', e);
+            articles = [];
+        }
+        
+        if (!Array.isArray(articles)) {
+            articles = [];
+        }
+        
+        const colors = {
+            Left: {
+                primary: '#3B82F6',
+                gradient: 'gradient-left',
+                border: 'border-blue-200 dark:border-blue-700',
+            },
+            Center: {
+                primary: '#8B5CF6',
+                gradient: 'gradient-center',
+                border: 'border-purple-200 dark:border-purple-700',
+            },
+            Right: {
+                primary: '#EF4444',
+                gradient: 'gradient-right',
+                border: 'border-red-200 dark:border-red-700',
+            }
+        };
+        
+        const currentColors = colors[viewpoint] || colors.Center;
+        
+        function calculateStats() {
+            if (!articles || articles.length === 0) return;
+            
+            const relevanceScores = articles.map(a => a.relevance_score || 0);
+            const biasScores = articles.map(a => a.bias_magnitude || 0);
+            
+            const avgRelevance = relevanceScores.reduce((a, b) => a + b, 0) / relevanceScores.length;
+            const maxRelevance = Math.max(...relevanceScores);
+            const avgBias = biasScores.reduce((a, b) => a + b, 0) / biasScores.length;
+            
+            const domainCounts = {};
+            articles.forEach(a => {
+                if (a.domain) {
+                    domainCounts[a.domain] = (domainCounts[a.domain] || 0) + 1;
+                }
+            });
+            
+            const topDomainEntry = Object.entries(domainCounts).sort((a, b) => b[1] - a[1])[0];
+            const topDomain = topDomainEntry ? topDomainEntry[0] : 'N/A';
+            
+            document.getElementById('avg-relevance').textContent = `Avg Relevance: ${avgRelevance.toFixed(3)}`;
+            document.getElementById('max-relevance').textContent = maxRelevance.toFixed(3);
+            document.getElementById('avg-bias').textContent = avgBias.toFixed(3);
+            document.getElementById('top-domain').textContent = topDomain;
+        }
+        
+        function renderArticles() {
+            const container = document.getElementById('articles-container');
+            
+            if (!articles || articles.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500 dark:text-slate-400">
+                        <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3"></i>
+                        <p>No articles found for this viewpoint.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+            
+            const maxScore = Math.max(...articles.map(a => a.final_score || 0));
+            
+            articles.forEach((article, idx) => {
+                const barWidth = maxScore > 0 ? (article.final_score / maxScore) * 100 : 0;
+                
+                const articleDiv = document.createElement('div');
+                articleDiv.className = 'article-card cursor-pointer';
+                articleDiv.dataset.url = article.url;
+                
+                articleDiv.innerHTML = `
+                    <div class="relative bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 border-2 border-transparent hover:${currentColors.border} transition-all">
+                        <div class="article-bar-bg absolute left-0 top-0 h-full ${currentColors.gradient} opacity-10 dark:opacity-20 rounded-xl" 
+                             style="width: ${barWidth}%"></div>
+                        
+                        <div class="relative z-10">
+                            <div class="flex items-start justify-between mb-2">
+                                <div class="flex items-start gap-3 flex-1">
+                                    <div class="flex-shrink-0 w-8 h-8 rounded-lg ${currentColors.gradient} flex items-center justify-center text-white font-bold">
+                                        ${idx + 1}
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="font-semibold text-slate-900 dark:text-white hover:text-slate-700 dark:hover:text-slate-300 transition-colors">
+                                            ${article.title || 'Untitled'}
+                                        </h3>
+                                        <div class="flex items-center gap-2 mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                            <span class="font-medium">${article.domain || 'Unknown'}</span>
+                                            <span>•</span>
+                                            <span>${article.published ? new Date(article.published).toLocaleDateString() : 'Unknown date'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <i data-lucide="external-link" class="w-4 h-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors flex-shrink-0 ml-2"></i>
+                            </div>
+                            
+                            <div class="flex gap-4 mt-3">
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Relevance</span>
+                                    <span class="font-semibold text-sm" style="color: ${currentColors.primary}">
+                                        ${(article.relevance_score || 0).toFixed(3)}
+                                    </span>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Confidence</span>
+                                    <span class="font-semibold text-sm text-green-600 dark:text-green-400">
+                                        ${(article.confidence_score || 0).toFixed(3)}
+                                    </span>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Bias Mag</span>
+                                    <span class="font-semibold text-sm text-amber-600 dark:text-amber-400">
+                                        ${(article.bias_magnitude || 0).toFixed(3)}
+                                    </span>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Final</span>
+                                    <span class="font-bold text-base text-purple-600 dark:text-purple-400">
+                                        ${(article.final_score || 0).toFixed(3)}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="expanded-content hidden mt-4 pt-4 border-t border-slate-200 dark:border-slate-600 animate-fadeIn">
+                                <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-3">
+                                    ${article.preview || 'No preview available'}
+                                </p>
+                                ${article.bias_details ? `
+                                <div class="flex gap-2 text-xs mb-3">
+                                    <div class="px-2 py-1 bg-slate-100 dark:bg-slate-600 rounded-md text-slate-700 dark:text-slate-200">
+                                        Domain Lean: ${article.bias_details.domain_lean > 0 ? '+' : ''}${article.bias_details.domain_lean || 0}
+                                    </div>
+                                    <div class="px-2 py-1 bg-slate-100 dark:bg-slate-600 rounded-md text-slate-700 dark:text-slate-200">
+                                        Party Stance: ${article.bias_details.party_stance > 0 ? '+' : ''}${article.bias_details.party_stance || 0}
+                                    </div>
+                                </div>
+                                ` : ''}
+                                <a href="${article.url}" 
+                                   target="_blank" 
+                                   rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-2 px-4 py-2 ${currentColors.gradient} text-white rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
+                                    Read Full Article
+                                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                articleDiv.addEventListener('click', function(e) {
+                    if (e.target.closest('a')) return;
+                    
+                    const expandedContent = this.querySelector('.expanded-content');
+                    const isExpanded = !expandedContent.classList.contains('hidden');
+                    
+                    document.querySelectorAll('.expanded-content').forEach(el => {
+                        el.classList.add('hidden');
+                    });
+                    document.querySelectorAll('.article-card').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    
+                    if (!isExpanded) {
+                        expandedContent.classList.remove('hidden');
+                        this.classList.add('selected');
+                        lucide.createIcons();
+                    }
+                });
+                
+                container.appendChild(articleDiv);
+            });
+            
+            lucide.createIcons();
+        }
+        
+        async function loadSummary() {
+            try {
+                const response = await fetch(`/api/search/?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                if (data.viewpoint_summaries && data.viewpoint_summaries[viewpoint]) {
+                    const summaryData = data.viewpoint_summaries[viewpoint];
+                    document.getElementById('summary-text').textContent = summaryData.summary || 'No summary available';
+                    document.getElementById('reasoning-text').textContent = summaryData.reasoning || 'No reasoning available';
+                } else {
+                    document.getElementById('summary-text').textContent = 'Summary not available for this viewpoint.';
+                    document.getElementById('reasoning-text').textContent = 'Reasoning not available.';
+                }
+            } catch (error) {
+                console.error('Error loading summary:', error);
+                document.getElementById('summary-text').textContent = 'Error loading summary. Please try again.';
+                document.getElementById('reasoning-text').textContent = 'Error loading reasoning.';
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateStats();
+            renderArticles();
+            loadSummary();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

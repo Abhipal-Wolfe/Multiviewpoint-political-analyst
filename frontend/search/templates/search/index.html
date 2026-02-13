@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Political Prism</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ================= THEME VARIABLES ================= */
+:root {
+    --bg: #ffffff;
+    --card-bg: rgba(255,255,255,0.85);
+    --text: #111827;
+    --subtext: #6b7280;
+    --box-bg: #f3f4f6;
+    --reason-bg: #fff7ed;
+    --button: #4f46e5;
+    --button-hover: #4338ca;
+    --input-bg: #ffffff;
+    --input-border: #e5e7eb;
+    --zoom-bg: #ffffff;
+    --tile-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --tile-hover: linear-gradient(135deg, #5568d3 0%, #663a8f 100%);
+}
+
+body.dark {
+    --bg: #0b1020;
+    --card-bg: rgba(30,41,59,0.85);
+    --text: #e5e7eb;
+    --subtext: #9ca3af;
+    --box-bg: rgba(255,255,255,0.1);
+    --reason-bg: rgba(255,152,0,0.15);
+    --button: #4f46e5;
+    --button-hover: #4338ca;
+    --input-bg: #1e293b;
+    --input-border: #334155;
+    --zoom-bg: #1e293b;
+    --tile-bg: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    --tile-hover: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+}
+
+/* ================= BASE ================= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--text);
+    transition: background 0.35s ease, color 0.35s ease;
+}
+
+.container { max-width: 1400px; margin: auto; }
+
+/* ================= HEADER ================= */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+h1 {
+    font-size: 3em;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+header p {
+    color: var(--subtext);
+    margin-top: 4px;
+}
+
+/* ================= DARK TOGGLE ================= */
+.toggle {
+    cursor: pointer;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: var(--card-bg);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    font-size: 0.95em;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+body.dark .toggle {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    border-color: rgba(255,255,255,0.1);
+}
+
+.toggle:hover {
+    transform: translateY(-2px);
+}
+
+/* ================= SEARCH ================= */
+.search-box {
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+    margin-bottom: 35px;
+    transition: all 0.35s ease;
+}
+
+body.dark .search-box {
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+}
+
+form { display: flex; gap: 12px; }
+
+input {
+    flex: 1;
+    padding: 16px;
+    font-size: 1.1em;
+    border-radius: 16px;
+    border: 1px solid var(--input-border);
+    outline: none;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: all 0.3s ease;
+}
+
+input:focus {
+    border-color: var(--button);
+}
+
+button {
+    padding: 16px 30px;
+    border-radius: 16px;
+    border: none;
+    font-size: 1.1em;
+    cursor: pointer;
+    background: var(--button);
+    color: white;
+    transition: transform 0.2s, background 0.2s;
+}
+
+button:hover {
+    background: var(--button-hover);
+    transform: translateY(-2px);
+}
+
+.search-meta {
+    margin-top: 15px;
+    font-size: 0.95em;
+    color: var(--subtext);
+}
+
+.search-meta label {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.search-meta input[type="checkbox"] {
+    width: auto;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* ================= TOPIC SECTIONS ================= */
+.topics-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+.topics-container.split {
+    grid-template-columns: 1fr 1fr;
+}
+
+.topic-section {
+    background: var(--card-bg);
+    border-radius: 22px;
+    padding: 25px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.12);
+    transition: all 0.35s ease;
+}
+
+body.dark .topic-section {
+    box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+}
+
+.topic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.topic-header h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+}
+
+.clear-history {
+    padding: 8px 16px;
+    font-size: 0.85em;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clear-history:hover {
+    background: rgba(239, 68, 68, 0.2);
+    transform: translateY(-1px);
+}
+
+.topics-scroll {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 10px;
+    scroll-behavior: smooth;
+}
+
+.topics-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+
+.topics-scroll::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.05);
+    border-radius: 10px;
+}
+
+body.dark .topics-scroll::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+}
+
+.topics-scroll::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+}
+
+body.dark .topics-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+}
+
+/* ================= TOPIC TILES ================= */
+.topic-tile {
+    width: 100%;
+    height: 120px;
+    border-radius: 18px;
+    background: var(--tile-bg);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.topic-tile:hover {
+    transform: translateY(-4px);
+    background: var(--tile-hover);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+
+.topic-tile::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    transition: transform 0.5s ease;
+}
+
+.topic-tile:hover::before {
+    transform: translate(-25%, -25%);
+}
+
+.topic-title {
+    font-size: 0.95em;
+    font-weight: 700;
+    color: white;
+    position: relative;
+    z-index: 1;
+    line-height: 1.3;
+}
+
+.topic-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.topic-icon {
+    font-size: 1.5em;
+    opacity: 0.9;
+}
+
+.topic-time {
+    font-size: 0.75em;
+    color: rgba(255,255,255,0.8);
+}
+
+.cache-indicator {
+    font-size: 0.7em;
+    color: rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ================= RESULTS ================= */
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 28px;
+}
+
+.card {
+    padding: 26px;
+    border-radius: 22px;
+    background: var(--card-bg);
+    box-shadow: 0 20px 45px rgba(0,0,0,0.12);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    cursor: pointer;
+}
+
+body.dark .card {
+    box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 65px rgba(0,0,0,0.18);
+}
+
+body.dark .card:hover {
+    box-shadow: 0 30px 65px rgba(0,0,0,0.5);
+}
+
+.left { border-left: 6px solid #2196F3; }
+.center { border-left: 6px solid #9C27B0; }
+.right { border-left: 6px solid #F44336; }
+
+.viewpoint {
+    font-size: 1.6em;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.article-count {
+    margin-bottom: 14px;
+    color: var(--subtext);
+}
+
+/* ================= SCROLL BOXES ================= */
+.summary, .reasoning {
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    line-height: 1.6;
+    max-height: 220px;
+    overflow-y: auto;
+    background: var(--box-bg);
+    transition: background 0.35s ease;
+}
+
+.reasoning {
+    background: var(--reason-bg);
+    max-height: 180px;
+}
+
+.reasoning-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+/* ================= VIEW BUTTON ================= */
+.view-button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    background: #111827;
+    color: white;
+    border: none;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.view-button:hover { 
+    background: #000; 
+    transform: translateY(-1px);
+}
+
+body.dark .view-button {
+    background: #4f46e5;
+}
+
+body.dark .view-button:hover {
+    background: #4338ca;
+}
+
+/* ================= ZOOM OVERLAY ================= */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(8px);
+    display: none;
+    z-index: 10;
+}
+
+body.dark .overlay {
+    background: rgba(0,0,0,0.75);
+}
+
+.overlay.active { display: block; }
+
+.card.zoomed {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1.05);
+    z-index: 11;
+    width: min(720px, 92%);
+    max-height: 85vh;
+    overflow-y: auto;
+    background: var(--zoom-bg);
+}
+
+/* ================= LOADING ================= */
+.loading {
+    text-align: center;
+    padding: 70px;
+    color: var(--subtext);
+}
+
+.spinner {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    border: 4px solid rgba(0,0,0,0.15);
+    border-top: 4px solid var(--text);
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+body.dark .spinner {
+    border: 4px solid rgba(255,255,255,0.15);
+    border-top: 4px solid var(--text);
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ================= SCROLLBAR STYLING ================= */
+.summary::-webkit-scrollbar,
+.reasoning::-webkit-scrollbar {
+    width: 8px;
+}
+
+.summary::-webkit-scrollbar-track,
+.reasoning::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.05);
+    border-radius: 10px;
+}
+
+body.dark .summary::-webkit-scrollbar-track,
+body.dark .reasoning::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+}
+
+.summary::-webkit-scrollbar-thumb,
+.reasoning::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+}
+
+body.dark .summary::-webkit-scrollbar-thumb,
+body.dark .reasoning::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1024px) {
+    .topics-scroll {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .topics-container.split {
+        grid-template-columns: 1fr;
+    }
+    
+    .topics-scroll {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .topic-tile {
+        height: 110px;
+    }
+    
+    h1 {
+        font-size: 2em;
+    }
+}
+
+@media (max-width: 480px) {
+    .topics-scroll {
+        grid-template-columns: 1fr;
+    }
+    
+    .topic-tile {
+        height: 100px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="overlay" id="overlay"></div>
+
+<div class="container">
+
+<header>
+    <div>
+        <h1>🔍 Political Prism</h1>
+        <p>Multi-viewpoint news analysis</p>
+    </div>
+    <div class="toggle" id="darkToggle">🌙 Dark Mode</div>
+</header>
+
+<div class="search-box">
+    <form id="form">
+        <input id="query" placeholder="Enter topic (e.g., immigration policy)" required>
+        <button type="submit">Search</button>
+    </form>
+    <div class="search-meta">
+        <label><input type="checkbox" id="refresh"> Force Refresh</label>
+        <span id="status" style="margin-left:15px;"></span>
+    </div>
+</div>
+
+<!-- Topics Container -->
+<div class="topics-container" id="topicsContainer">
+    <!-- Search History (appears after first search) -->
+    <div class="topic-section" id="historySection" style="display:none;">
+        <div class="topic-header">
+            <h2>🕒 Recent Searches</h2>
+            <button class="clear-history" onclick="clearHistory()">Clear History</button>
+        </div>
+        <div class="topics-scroll" id="historyTiles"></div>
+    </div>
+    
+    <!-- Trending Topics (always visible) -->
+    <div class="topic-section" id="trendingSection">
+        <div class="topic-header">
+            <h2>🔥 Trending Topics</h2>
+        </div>
+        <div class="topics-scroll" id="trendingTiles"></div>
+    </div>
+</div>
+
+<div id="loading" class="loading" style="display:none;">
+    <div class="spinner"></div>
+    <p>Analyzing news across viewpoints…</p>
+</div>
+
+<div id="results" class="results"></div>
+
+</div>
+
+<script>
+let currentQuery = '';
+let currentData = null;
+const overlay = document.getElementById('overlay');
+const darkToggle = document.getElementById('darkToggle');
+
+// Trending topics data
+const trendingTopics = [
+    { title: "Immigration Policy", icon: "🛂", gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" },
+    { title: "Climate Change", icon: "🌍", gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)" },
+    { title: "Healthcare Reform", icon: "🏥", gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)" },
+    { title: "Economy & Jobs", icon: "💼", gradient: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)" },
+    { title: "Gun Control", icon: "🔫", gradient: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)" },
+    { title: "Education Policy", icon: "📚", gradient: "linear-gradient(135deg, #30cfd0 0%, #330867 100%)" },
+    { title: "Foreign Policy", icon: "🌐", gradient: "linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)" },
+    { title: "Criminal Justice", icon: "⚖️", gradient: "linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)" }
+];
+
+/* ===== DARK MODE WITH PERSISTENCE ===== */
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'dark') {
+    document.body.classList.add('dark');
+    darkToggle.textContent = '☀️ Light Mode';
+}
+
+darkToggle.onclick = () => {
+    const isDark = document.body.classList.toggle('dark');
+    darkToggle.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+};
+
+/* ===== INITIALIZE TRENDING TOPICS ===== */
+function initTrendingTopics() {
+    const container = document.getElementById('trendingTiles');
+    trendingTopics.forEach(topic => {
+        const tile = createTopicTile(topic.title, topic.icon, topic.gradient);
+        container.appendChild(tile);
+    });
+}
+
+/* ===== CREATE TOPIC TILE ===== */
+function createTopicTile(title, icon, gradient, timestamp = null) {
+    const tile = document.createElement('div');
+    tile.className = 'topic-tile';
+    tile.style.background = gradient || 'var(--tile-bg)';
+    
+    let timeStr = '';
+    if (timestamp) {
+        const now = Date.now();
+        const diff = Math.floor((now - timestamp) / 60000); // minutes ago
+        if (diff < 60) {
+            timeStr = `${diff}m ago`;
+        } else if (diff < 1440) {
+            timeStr = `${Math.floor(diff / 60)}h ago`;
+        } else {
+            timeStr = `${Math.floor(diff / 1440)}d ago`;
+        }
+    }
+    
+    tile.innerHTML = `
+        <div class="topic-title">${title}</div>
+        <div class="topic-meta">
+            <div class="topic-icon">${icon}</div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                ${timeStr ? `<div class="topic-time">${timeStr}</div>` : ''}
+                ${timestamp ? '<div class="cache-indicator">⚡ cached</div>' : ''}
+            </div>
+        </div>
+    `;
+    
+    tile.onclick = () => searchTopic(title, false); // false = use cached results
+    return tile;
+}
+
+/* ===== SEARCH HISTORY ===== */
+function loadSearchHistory() {
+    const history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+    const container = document.getElementById('historyTiles');
+    container.innerHTML = '';
+    
+    if (history.length > 0) {
+        document.getElementById('historySection').style.display = 'block';
+        document.getElementById('topicsContainer').classList.add('split');
+        
+        // Show most recent 10 searches
+        history.slice(0, 10).forEach(item => {
+            const tile = createTopicTile(
+                item.query, 
+                '🔍', 
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                item.timestamp
+            );
+            container.appendChild(tile);
+        });
+    }
+}
+
+function addToHistory(query) {
+    let history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+    
+    // Remove duplicates
+    history = history.filter(item => item.query.toLowerCase() !== query.toLowerCase());
+    
+    // Add new search to beginning
+    history.unshift({
+        query: query,
+        timestamp: Date.now()
+    });
+    
+    // Keep only last 20
+    history = history.slice(0, 20);
+    
+    localStorage.setItem('searchHistory', JSON.stringify(history));
+    loadSearchHistory();
+}
+
+function clearHistory() {
+    if (confirm('Clear all search history?')) {
+        localStorage.removeItem('searchHistory');
+        document.getElementById('historySection').style.display = 'none';
+        document.getElementById('topicsContainer').classList.remove('split');
+    }
+}
+
+function searchTopic(topic, forceRefresh = false) {
+    document.getElementById('query').value = topic;
+    document.getElementById('refresh').checked = forceRefresh;
+    document.getElementById('form').dispatchEvent(new Event('submit'));
+    
+    // Scroll to results section after a brief delay to allow results to render
+    setTimeout(() => {
+        const resultsSection = document.getElementById('results');
+        if (resultsSection) {
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, 300);
+}
+
+/* ===== CARD ZOOM ===== */
+function attachZoom(card) {
+    card.addEventListener('click', e => {
+        if (e.target.classList.contains('view-button')) return;
+        overlay.classList.add('active');
+        card.classList.add('zoomed');
+    });
+}
+
+overlay.onclick = () => {
+    document.querySelectorAll('.card.zoomed').forEach(c => c.classList.remove('zoomed'));
+    overlay.classList.remove('active');
+};
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') overlay.click();
+});
+
+/* ===== SEARCH ===== */
+document.getElementById('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const query = document.getElementById('query').value.trim();
+    if (!query) return;
+    
+    currentQuery = query;
+    const refresh = document.getElementById('refresh').checked;
+
+    loading.style.display = 'block';
+    results.innerHTML = '';
+
+    try {
+        const r = await fetch(`/api/search/?q=${encodeURIComponent(query)}&force_refresh=${refresh}`);
+        const data = await r.json();
+        
+        if (data.error) {
+            results.innerHTML = `<div style="text-align:center;padding:40px;color:var(--subtext);">Error: ${data.error}</div>`;
+            loading.style.display = 'none';
+            return;
+        }
+        
+        currentData = data;
+        
+        // Add to search history
+        addToHistory(query);
+        
+        // Render results
+        renderResults(data);
+        
+    } catch (error) {
+        results.innerHTML = `<div style="text-align:center;padding:40px;color:var(--subtext);">Error: ${error.message}</div>`;
+    }
+    
+    loading.style.display = 'none';
+});
+
+function renderResults(data) {
+    results.innerHTML = '';
+    
+    ['Left','Center','Right'].forEach(v => {
+        const s = data.viewpoint_summaries[v];
+        const a = data.articles_by_viewpoint[v] || [];
+        if (!s && !a.length) return;
+
+        const card = document.createElement('div');
+        card.className = `card ${v.toLowerCase()}`;
+        card.innerHTML = `
+            <div class="viewpoint">${v}</div>
+            <div class="article-count">${a.length} articles</div>
+            ${s?.summary ? `<div class="summary">${s.summary}</div>` : ''}
+            ${s?.reasoning ? `<div class="reasoning"><div class="reasoning-title">Why</div>${s.reasoning}</div>` : ''}
+            ${a.length ? `<button class="view-button" onclick="goToDetail('${v.toLowerCase()}')">View Articles →</button>` : ''}
+        `;
+        attachZoom(card);
+        results.appendChild(card);
+    });
+    
+    // Scroll to results after rendering
+    setTimeout(() => {
+        const resultsSection = document.getElementById('results');
+        if (resultsSection && resultsSection.children.length > 0) {
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, 100);
+}
+
+function goToDetail(v) {
+    window.location.href = `/viewpoint/${v}/?q=${encodeURIComponent(currentQuery)}`;
+}
+
+/* ===== INITIALIZE ===== */
+initTrendingTopics();
+loadSearchHistory();
+</script>
+</body>
+</html>
